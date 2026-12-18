@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>القرآن الكريم</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="القرآن الكريم">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f3d3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{--bg:#f6f3ea;--card:#fff;--ink:#1d2523;--mute:#6b746f;--brand:#0f3d3a;--gold:#c9a24a;--line:#e5dfcf}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic",system-ui,sans-serif}
+body{padding-bottom:calc(230px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+header{background:var(--brand);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;text-align:center}
+header h1{margin:0;font-size:30px;font-weight:700}
+header p{margin:4px 0 0;font-size:18px;color:#e8dcbc}
+.box{margin:14px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;font-size:19px;line-height:1.7}
+.box b{color:var(--brand)}
+.dl{display:block;width:100%;margin-top:10px;background:var(--gold);color:#1d1a10;border-radius:14px;padding:16px;font-size:21px;font-weight:700}
+.bar{height:14px;background:#efe9da;border-radius:8px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+.search{display:block;width:calc(100% - 28px);margin:14px;padding:14px 16px;font-size:20px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+ul{list-style:none;margin:0;padding:0 14px}
+li button{display:flex;align-items:center;gap:14px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;min-height:70px}
+li .n{flex:none;width:46px;height:46px;border-radius:50%;background:#eef3f1;color:var(--brand);display:grid;place-items:center;font-size:19px;font-weight:700}
+li .t{flex:1;font-size:25px;font-weight:600}
+li .ok{flex:none;color:var(--brand);font-size:20px}
+li.on button{background:var(--brand);color:#fff;border-color:var(--brand)}
+li.on .n{background:var(--gold);color:#1d1a10}
+li.on .ok{color:#e8dcbc}
+.player{position:fixed;inset:auto 0 0 0;background:var(--brand);color:#fff;padding:14px 18px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+.now{text-align:center;font-size:26px;font-weight:700}
+.time{display:flex;justify-content:space-between;font-size:16px;color:#e8dcbc}
+.time span{direction:ltr;unicode-bidi:isolate}
+input[type=range]{width:100%;height:36px;accent-color:var(--gold);margin:6px 0 0}
+.ctl{display:flex;justify-content:center;align-items:center;gap:34px;margin-top:4px}
+.ctl button{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.ctl .pp{width:86px;height:86px;background:var(--gold)}
+.ctl svg{width:30px;height:30px;fill:#fff}
+.ctl .pp svg{width:40px;height:40px;fill:#1d1a10}
+.hide{display:none!important}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1514;--card:#16211f;--ink:#eef2ef;--mute:#9aa6a0;--line:#263431}li .n{background:#1f2e2b;color:#e8dcbc}.bar{background:#263431}}
+</style>
+</head>
+<body>
+<header><h1>القرآن الكريم</h1><p>بصوت الشيخ محمود خليل الحصري</p></header>
+
+<div class="box hide" id="install">
+لتثبيت التطبيق على الهاتف:<br>
+١. اضغطي زر <b>المشاركة</b> (المربع والسهم) أسفل الشاشة<br>
+٢. اختاري <b>«إضافة إلى الشاشة الرئيسية»</b><br>
+٣. افتحي التطبيق من الأيقونة الجديدة
+</div>
+
+<div class="box hide" id="save">
+<div id="saveMsg">لسماع القرآن بدون إنترنت، اضغطي الزر مرة واحدة وأنتِ متصلة بالواي فاي.</div>
+<button class="dl" id="dlBtn">حفظ القرآن كاملاً على الهاتف</button>
+<div class="bar hide" id="bar"><i id="barFill"></i></div>
+</div>
+
+<input class="search" id="q" type="search" placeholder="ابحثي عن سورة…">
+<ul id="list"></ul>
+
+<div class="player">
+<div class="now" id="now">اختاري سورة</div>
+<input type="range" id="seek" min="0" max="1000" value="0">
+<div class="time"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+<div class="ctl">
+<button id="prev" aria-label="السابقة"><svg viewBox="0 0 24 24"><path d="M18 6h-2v12h2zM14.5 12 6 6v12z"/></svg></button>
+<button class="pp" id="pp" aria-label="تشغيل"><svg viewBox="0 0 24 24" id="ppIcon"><path d="M8 5v14l11-7z" transform="matrix(-1 0 0 1 27 0)"/></svg></button>
+<button id="next" aria-label="التالية"><svg viewBox="0 0 24 24"><path d="M18 6h-2v12h2zM14.5 12 6 6v12z" transform="matrix(-1 0 0 1 24 0)"/></svg></button>
+</div>
+</div>
+<audio id="au" preload="auto"></audio>
+
+<script>
+{
+const S=[["الفاتحة", 158375], ["البقرة", 21312752], ["آل عمران", 18417497], ["النساء", 18452762], ["المائدة", 14860246], ["الأنعام", 16781657], ["الأعراف", 17315965], ["الأنفال", 6690920], ["التوبة", 13866078], ["يونس", 9540043], ["هود", 8834110], ["يوسف", 9173911], ["الرعد", 4372501], ["إبراهيم", 4431746], ["الحجر", 3645095], ["النحل", 9356664], ["الإسراء", 8080843], ["الكهف", 7675684], ["مريم", 3976119], ["طه", 6166956], ["الأنبياء", 5900977], ["الحج", 6778535], ["المؤمنون", 5695498], ["النور", 7167550], ["الفرقان", 4707913], ["الشعراء", 7958117], ["النمل", 6846712], ["القصص", 8423933], ["العنكبوت", 5464782], ["الروم", 4615593], ["لقمان", 3059375], ["السجدة", 2210656], ["الأحزاب", 6496410], ["سبأ", 3946493], ["فاطر", 3817500], ["يس", 3824553], ["الصافات", 5520736], ["ص", 4062947], ["الزمر", 6207861], ["غافر", 6275257], ["فصلت", 3983482], ["الشورى", 4588321], ["الزخرف", 5013386], ["الدخان", 2246078], ["الجاثية", 2866904], ["الأحقاف", 3085706], ["محمد", 2919254], ["الفتح", 2744024], ["الحجرات", 2081663], ["ق", 2114891], ["الذاريات", 1838098], ["الطور", 1598764], ["النجم", 1833866], ["القمر", 1957216], ["الرحمن", 2752645], ["الواقعة", 2661582], ["الحديد", 2964550], ["المجادلة", 2673180], ["الحشر", 2250780], ["الممتحنة", 1620080], ["الصف", 1130127], ["الجمعة", 878098], ["المنافقون", 1044080], ["التغابن", 1355041], ["الطلاق", 1451590], ["التحريم", 1548295], ["الملك", 1799855], ["القلم", 1818976], ["الحاقة", 1282473], ["المعارج", 1159437], ["نوح", 1122290], ["الجن", 1376044], ["المزمل", 1027466], ["المدثر", 1186552], ["القيامة", 811799], ["الإنسان", 1404570], ["المرسلات", 1195329], ["النبأ", 1081539], ["النازعات", 1072606], ["عبس", 757412], ["التكوير", 575130], ["الانفطار", 482029], ["المطففين", 1089063], ["الانشقاق", 628419], ["البروج", 646287], ["الطارق", 367770], ["الأعلى", 434539], ["الغاشية", 588766], ["الفجر", 868223], ["البلد", 488769], ["الشمس", 338460], ["الليل", 445353], ["الضحى", 252726], ["الشرح", 169187], ["التين", 225611], ["العلق", 418395], ["القدر", 179218], ["البينة", 502718], ["الزلزلة", 239247], ["العاديات", 253667], ["القارعة", 241285], ["التكاثر", 196772], ["العصر", 106650], ["الهمزة", 210721], ["الفيل", 155864], ["قريش", 134862], ["الماعون", 182823], ["الكوثر", 87685], ["الكافرون", 174672], ["النصر", 131570], ["المسد", 145833], ["الإخلاص", 93484], ["الفلق", 129533], ["الناس", 152416]];
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+const pad=n=>String(n).padStart(3,'0');
+const url=i=>'audio/'+pad(i+1)+'.mp3';
+const $=id=>document.getElementById(id);
+const au=$('au'),list=$('list');
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+let cur=-1,saved=new Set();
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const norm=s=>s.replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ً-ْ]/g,'').replace(/^ال/,'');
+function render(){
+  const q=norm($('q').value.trim());
+  list.innerHTML=S.map((s,i)=>(!q||norm(s[0]).includes(q)||String(i+1)===q)?
+   `<li class="${i===cur?'on':''}"><button data-i="${i}"><span class="n">${ar(i+1)}</span><span class="t">${s[0]}</span><span class="ok">${saved.has(i)?'✓':''}</span></button></li>`:'').join('');
+}
+list.onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.i,0)};
+$('q').oninput=render;
+
+const fmt=t=>{t=Math.floor(t||0);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const PLAY='<path d="M8 5v14l11-7z" transform="matrix(-1 0 0 1 27 0)"/>',PAUSE='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+
+function load(i,t){
+  cur=i;au.src=url(i);$('now').textContent='سورة '+S[i][0];
+  au.addEventListener('loadedmetadata',()=>{if(t)au.currentTime=t},{once:true});
+  store.set('pos',{i,t:t||0});render();
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'سورة '+S[i][0],artist:'محمود خليل الحصري',album:'القرآن الكريم',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+  const el=list.querySelector('li.on');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function play(i,t){load(i,t);au.play().catch(()=>{})}
+$('pp').onclick=()=>{if(cur<0)return play(0,0);au.paused?au.play().catch(()=>{}):au.pause()};
+$('next').onclick=()=>{if(cur<113)play(cur+1,0)};
+$('prev').onclick=()=>{if(au.currentTime>5)au.currentTime=0;else if(cur>0)play(cur-1,0)};
+au.onended=()=>{if(cur<113)play(cur+1,0)};
+au.onplay=au.onpause=()=>{$('ppIcon').innerHTML=au.paused?PLAY:PAUSE};
+let seeking=false,last=0;
+$('seek').oninput=()=>{seeking=true};
+$('seek').onchange=()=>{if(au.duration)au.currentTime=$('seek').value/1000*au.duration;seeking=false};
+au.ontimeupdate=()=>{
+  if(au.duration&&!seeking)$('seek').value=au.currentTime/au.duration*1000;
+  $('cur').textContent=fmt(au.currentTime);$('dur').textContent=fmt(au.duration);
+  if(Date.now()-last>4000){last=Date.now();store.set('pos',{i:cur,t:au.currentTime})}
+};
+if('mediaSession' in navigator){
+  const ms=navigator.mediaSession;
+  ms.setActionHandler('play',()=>au.play());ms.setActionHandler('pause',()=>au.pause());
+  ms.setActionHandler('nexttrack',()=>$('next').click());ms.setActionHandler('previoustrack',()=>$('prev').click());
+  try{ms.setActionHandler('seekto',d=>{au.currentTime=d.seekTime})}catch(e){}
+}
+
+/* offline saving */
+const CACHE='audio-v1';
+async function check(){
+  if(!('caches' in window))return;
+  const c=await caches.open(CACHE);const keys=await c.keys();
+  saved=new Set(keys.map(r=>parseInt(r.url.match(/(\d{3})\.mp3/)?.[1])-1).filter(n=>n>=0));
+  updateSave();render();
+}
+function updateSave(){
+  const box=$('save');
+  if(!standalone){$('install').classList.remove('hide');box.classList.add('hide');return}
+  box.classList.remove('hide');
+  if(saved.size>=114){$('saveMsg').innerHTML='<b>✓ القرآن كاملاً محفوظ على الهاتف.</b> يمكنك الاستماع بدون إنترنت.';$('dlBtn').classList.add('hide');$('bar').classList.add('hide')}
+  else if(saved.size>0){$('dlBtn').textContent='إكمال الحفظ ('+ar(saved.size)+' من ١١٤)'}
+}
+let busy=false;
+$('dlBtn').onclick=async()=>{
+  if(busy)return;busy=true;
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+  const c=await caches.open(CACHE);
+  const total=S.reduce((a,s)=>a+s[1],0);
+  let done=S.reduce((a,s,i)=>a+(saved.has(i)?s[1]:0),0);
+  $('bar').classList.remove('hide');$('dlBtn').disabled=true;
+  for(let i=0;i<114;i++){
+    if(saved.has(i))continue;
+    let ok=false;
+    for(let a=0;a<3&&!ok;a++){
+      try{
+        $('saveMsg').textContent='جاري الحفظ: سورة '+S[i][0]+' ('+ar(i+1)+' من ١١٤)';
+        const r=await fetch(url(i),{cache:'no-store'});
+        if(!r.ok)throw 0;
+        const b=await r.blob();
+        await c.put(new URL(url(i),location.href).href,new Response(b,{headers:{'Content-Type':'audio/mpeg'}}));
+        ok=true;
+      }catch(e){await new Promise(r=>setTimeout(r,2000))}
+    }
+    if(!ok){$('saveMsg').textContent='انقطع الاتصال. اضغطي الزر مرة أخرى عند الاتصال بالواي فاي.';break}
+    saved.add(i);done+=S[i][1];$('barFill').style.width=(done/total*100)+'%';render();
+  }
+  $('dlBtn').disabled=false;busy=false;updateSave();
+};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const p=store.get('pos');
+render();
+if(p&&p.i>=0){load(p.i,p.t)}
+check();
+}
+</script>
+</body>
+</html>
